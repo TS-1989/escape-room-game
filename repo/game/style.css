@@ -1,0 +1,95 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  background: #17101f; color: #f0e6d2; min-height: 100vh;
+  display: flex; justify-content: center;
+}
+#app { width: min(1280px, 100vw); display: flex; flex-direction: column; }
+#hud {
+  display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  padding: 10px 16px; background: #241a33; border-bottom: 3px solid #c9a227;
+}
+#title { font-size: 24px; font-weight: 800; color: #ffd166; letter-spacing: .3px; }
+#locks { display: flex; gap: 8px; margin-left: auto; }
+.lockchip {
+  background: #3b2d4a; border: 2px solid #6d5a8a; border-radius: 999px;
+  padding: 4px 12px; font-size: 15px; font-weight: 700;
+}
+.lockchip.open { background: #14532d; border-color: #57ff9a; color: #b7ffd2; }
+#timer { font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; }
+button {
+  font: inherit; font-weight: 700; cursor: pointer; border-radius: 10px;
+  border: 2px solid #c9a227; background: #3b2d4a; color: #ffe9a8;
+  padding: 7px 16px; font-size: 16px;
+}
+button:hover { background: #54406e; }
+#stage { position: relative; background: #241a33; }
+#room { display: block; width: 100%; height: auto; }
+.hotspot { cursor: pointer; transition: filter .15s ease; }
+.hotspot:hover { filter: brightness(1.22) drop-shadow(0 0 6px rgba(255, 209, 102, .8)); }
+.hidden { display: none !important; }
+#message {
+  position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%);
+  max-width: 92%; background: rgba(20, 13, 30, .92); border: 2px solid #c9a227;
+  border-radius: 14px; padding: 10px 22px; font-size: 20px; font-weight: 600;
+  text-align: center; pointer-events: none; box-shadow: 0 8px 24px rgba(0,0,0,.5);
+}
+#inventoryBar {
+  display: flex; align-items: center; gap: 14px; padding: 10px 16px;
+  background: #241a33; border-top: 3px solid #c9a227; min-height: 74px;
+}
+#invLabel { font-size: 18px; font-weight: 800; color: #ffd166; white-space: nowrap; }
+#inventory { display: flex; gap: 10px; flex-wrap: wrap; }
+.slot {
+  width: 118px; min-height: 52px; border: 2px dashed #6d5a8a; border-radius: 12px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  font-size: 14px; font-weight: 700; color: #cdb8e8; background: #2e213f; padding: 4px;
+}
+.slot.filled { border-style: solid; border-color: #c9a227; color: #ffe9a8; background: #3b2d4a; }
+.slot .icon { font-size: 24px; line-height: 1.1; }
+.slot.selected { outline: 3px solid #57ff9a; }
+.overlay {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  background: rgba(15, 9, 24, .72); z-index: 5;
+}
+.card {
+  background: #2e213f; border: 3px solid #c9a227; border-radius: 20px;
+  padding: 34px 42px; max-width: 640px; text-align: center;
+  box-shadow: 0 24px 60px rgba(0,0,0,.6);
+}
+.card h1 { font-size: 40px; color: #ffd166; margin-bottom: 16px; }
+.card p { font-size: 19px; line-height: 1.55; margin-bottom: 14px; }
+.card .keys { color: #cdb8e8; font-size: 16px; }
+.card button { font-size: 21px; padding: 12px 34px; background: #c9a227; color: #241a33; }
+.card button:hover { background: #ffd166; }
+.panel {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  background: #2e213f; border: 3px solid #c9a227; border-radius: 18px;
+  padding: 24px 30px; text-align: center; z-index: 6;
+  box-shadow: 0 24px 60px rgba(0,0,0,.65);
+}
+.panel h2 { color: #ffd166; font-size: 28px; margin-bottom: 12px; }
+#keypadDisplay {
+  font-family: monospace; font-size: 42px; letter-spacing: 10px; color: #57ff9a;
+  background: #0d2b1d; border-radius: 10px; padding: 8px 0 8px 10px; margin-bottom: 16px;
+}
+#keypadKeys { display: grid; grid-template-columns: repeat(3, 74px); gap: 10px; justify-content: center; }
+#keypadKeys button { font-size: 26px; padding: 12px 0; }
+#keypadClose { margin-top: 16px; }
+.shake { animation: shake .4s ease; }
+@keyframes shake {
+  0%, 100% { transform: translate(-50%, -50%); }
+  25% { transform: translate(calc(-50% - 9px), -50%); }
+  75% { transform: translate(calc(-50% + 9px), -50%); }
+}
+.pop { animation: pop .35s ease; }
+@keyframes pop { 0% { transform: scale(.6); } 60% { transform: scale(1.18); } 100% { transform: scale(1); } }
+.spin { transform-origin: 1140px 569px; animation: spin 1.2s ease; }
+@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@media (max-width: 760px) {
+  #title { font-size: 19px; }
+  #message { font-size: 16px; }
+  .card { padding: 24px; margin: 0 14px; }
+  .card h1 { font-size: 30px; }
+  .slot { width: 92px; }
+}
