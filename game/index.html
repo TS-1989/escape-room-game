@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Clockmaker's Study — Escape Room</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header id="hud">
+    <div id="title">🕰️ The Clockmaker's Study</div>
+    <div id="locks" title="Door locks still closed">
+      <span class="lockchip" id="chip-padlock">🔒 Padlock</span>
+      <span class="lockchip" id="chip-dial">🔒 Dial lock</span>
+      <span class="lockchip" id="chip-bolt">🔒 Crank bolt</span>
+    </div>
+    <div id="timer">⏱ 00:00</div>
+    <button id="hintBtn" type="button">💡 Hint</button>
+    <button id="soundBtn" type="button">🔊</button>
+  </header>
+
+  <main id="stage">
+    <svg id="room" viewBox="0 0 1280 720" role="img" aria-label="A clockmaker's study at night">
+      <defs>
+        <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#3b2d4a"/><stop offset="1" stop-color="#241a33"/>
+        </linearGradient>
+        <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#5a3d26"/><stop offset="1" stop-color="#33200f"/>
+        </linearGradient>
+        <radialGradient id="lampGlow" cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0" stop-color="#ffd98a" stop-opacity="0.85"/>
+          <stop offset="1" stop-color="#ffd98a" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="doorWood" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#6e4a2f"/><stop offset="0.5" stop-color="#845a38"/>
+          <stop offset="1" stop-color="#5d3c24"/>
+        </linearGradient>
+      </defs>
+
+      <rect x="0" y="0" width="1280" height="540" fill="url(#wall)"/>
+      <rect x="0" y="540" width="1280" height="180" fill="url(#floor)"/>
+      <g stroke="#2a1a0c" stroke-width="3" opacity="0.55">
+        <path d="M0 585 H1280 M0 635 H1280 M0 690 H1280"/>
+        <path d="M180 540 L120 720 M470 540 L450 720 M760 540 L790 720 M1030 540 L1110 720"/>
+      </g>
+      <rect x="0" y="528" width="1280" height="14" fill="#1c1226"/>
+
+      <!-- window with moon and stained-glass symbols: the dial clue in plain sight -->
+      <g id="hot-window" class="hotspot" data-hot="window">
+        <rect x="70" y="60" width="210" height="300" rx="90" fill="#101c38" stroke="#8a6a3f" stroke-width="10"/>
+        <circle cx="225" cy="125" r="34" fill="#f4ead2"/>
+        <circle cx="212" cy="116" r="30" fill="#101c38" opacity="0.25"/>
+        <g fill="#ffe9a8">
+          <circle cx="110" cy="110" r="3"/><circle cx="150" cy="170" r="2.5"/>
+          <circle cx="120" cy="240" r="3"/><circle cx="245" cy="215" r="2.5"/>
+          <circle cx="190" cy="300" r="3"/><circle cx="105" cy="320" r="2.5"/>
+        </g>
+        <path d="M175 60 V360 M70 210 H280" stroke="#8a6a3f" stroke-width="7"/>
+        <g font-size="34" text-anchor="middle">
+          <text x="122" y="322" fill="#ffd166">☾</text>
+          <text x="175" y="322" fill="#9be7ff">★</text>
+          <text x="228" y="322" fill="#ffb3c1">☀</text>
+        </g>
+      </g>
+
+      <!-- wall clock stopped at 11:47 -->
+      <g id="hot-clock" class="hotspot" data-hot="clock">
+        <circle cx="420" cy="150" r="86" fill="#f3e5c3" stroke="#7a5228" stroke-width="14"/>
+        <g font-size="24" fill="#4a3220" text-anchor="middle" font-weight="bold">
+          <text x="420" y="92">12</text><text x="478" y="158">3</text>
+          <text x="420" y="222">6</text><text x="362" y="158">9</text>
+        </g>
+        <path d="M420 150 L398 102" stroke="#33241a" stroke-width="9" stroke-linecap="round"/>
+        <path d="M420 150 L368 182" stroke="#33241a" stroke-width="6" stroke-linecap="round"/>
+        <circle cx="420" cy="150" r="9" fill="#7a5228"/>
+        <text x="420" y="262" font-size="19" fill="#cdb8e8" text-anchor="middle">stopped…</text>
+      </g>
+
+      <!-- painting hiding the safe -->
+      <g id="hot-painting" class="hotspot" data-hot="painting">
+        <rect x="560" y="70" width="230" height="170" fill="#1d2b4a" stroke="#c9a227" stroke-width="12"/>
+        <circle cx="715" cy="120" r="26" fill="#f4ead2"/>
+        <path d="M560 240 L640 150 L700 205 L745 165 L790 240 Z" fill="#2e4a6b"/>
+        <path d="M560 240 L620 185 L675 240 Z" fill="#22385a"/>
+        <g fill="#ffe9a8"><circle cx="600" cy="105" r="3"/><circle cx="650" cy="90" r="2.5"/><circle cx="760" cy="95" r="3"/></g>
+        <text x="675" y="262" font-size="17" fill="#cdb8e8" text-anchor="middle">“First the shelf, then the desk.”</text>
+      </g>
+      <g id="safeBox" class="hidden hotspot" data-hot="painting">
+        <rect x="585" y="82" width="180" height="146" rx="10" fill="#39424f" stroke="#141a22" stroke-width="6"/>
+        <rect x="605" y="102" width="140" height="42" rx="6" fill="#0d2b1d"/>
+        <text id="safeDisplay" x="675" y="132" font-size="30" fill="#57ff9a" text-anchor="middle" font-family="monospace">____</text>
+        <circle cx="675" cy="182" r="24" fill="#222a35" stroke="#8fa3b8" stroke-width="5"/>
+        <path d="M675 182 L675 164" stroke="#cfe3f5" stroke-width="5" stroke-linecap="round"/>
+        <text x="675" y="252" font-size="17" fill="#ffd166" text-anchor="middle">wall safe · 4-digit keypad</text>
+      </g>
+
+      <!-- bookshelf -->
+      <g id="hot-shelf" class="hotspot" data-hot="shelf">
+        <rect x="60" y="400" width="250" height="190" fill="#4a3018" stroke="#2c1c0c" stroke-width="6"/>
+        <rect x="74" y="414" width="222" height="74" fill="#2e1e3e"/>
+        <rect x="74" y="500" width="222" height="74" fill="#2e1e3e"/>
+        <g>
+          <rect x="84" y="424" width="24" height="64" fill="#b23a48"/><rect x="110" y="418" width="20" height="70" fill="#2a9d8f"/>
+          <rect x="132" y="428" width="26" height="60" fill="#e9c46a"/><rect x="160" y="420" width="20" height="68" fill="#4361ee"/>
+          <rect x="182" y="426" width="24" height="62" fill="#7b2cbf"/><rect x="208" y="416" width="20" height="72" fill="#f4845f"/>
+          <rect x="230" y="424" width="26" height="64" fill="#577590"/><rect x="258" y="420" width="22" height="68" fill="#90be6d"/>
+        </g>
+        <g>
+          <rect x="84" y="512" width="22" height="62" fill="#577590"/><rect x="108" y="506" width="26" height="68" fill="#e9c46a"/>
+          <rect x="136" y="514" width="20" height="60" fill="#b23a48"/><rect x="158" y="508" width="24" height="66" fill="#90be6d"/>
+          <rect x="184" y="512" width="20" height="62" fill="#4361ee"/><rect x="206" y="504" width="26" height="70" fill="#f4845f"/>
+          <rect x="234" y="512" width="22" height="62" fill="#2a9d8f"/><rect x="258" y="508" width="22" height="66" fill="#7b2cbf"/>
+        </g>
+        <text x="185" y="612" font-size="17" fill="#cdb8e8" text-anchor="middle">bookshelf</text>
+      </g>
+
+      <!-- desk with drawer and lamp -->
+      <ellipse cx="560" cy="430" rx="190" ry="150" fill="url(#lampGlow)"/>
+      <g id="hot-desk" class="hotspot" data-hot="desk">
+        <rect x="380" y="470" width="360" height="26" rx="6" fill="#6e4a2f"/>
+        <rect x="400" y="496" width="26" height="110" fill="#4a3018"/>
+        <rect x="694" y="496" width="26" height="110" fill="#4a3018"/>
+        <rect x="470" y="496" width="180" height="72" rx="6" fill="#5d3c24" stroke="#33200f" stroke-width="4"/>
+        <circle cx="560" cy="532" r="10" fill="#c9a227"/>
+        <text x="560" y="590" font-size="17" fill="#e8dcc3" text-anchor="middle">locked drawer</text>
+        <path d="M640 470 L668 392" stroke="#2c2c34" stroke-width="9" stroke-linecap="round"/>
+        <path d="M636 392 h64 l-14 -42 h-36 Z" fill="#e9c46a"/>
+        <circle cx="668" cy="398" r="12" fill="#fff3c4"/>
+        <rect x="430" y="438" width="90" height="32" rx="4" fill="#efe3c8" transform="rotate(-4 475 454)"/>
+        <path d="M442 448 h64 M442 458 h48" stroke="#8a7a5c" stroke-width="3"/>
+        <circle cx="600" cy="452" r="17" fill="none" stroke="#c9a227" stroke-width="6"/>
+        <path d="M600 435 v-14 M588 428 h24" stroke="#c9a227" stroke-width="6"/>
+      </g>
+
+      <!-- plant -->
+      <g id="hot-plant" class="hotspot" data-hot="plant">
+        <path d="M838 590 h84 l-12 66 h-60 Z" fill="#a44a3f"/>
+        <path d="M880 590 C850 520 810 510 790 470 M880 590 C880 510 860 470 880 420 M880 590 C915 525 950 515 968 472" stroke="#3f7d4e" stroke-width="9" fill="none" stroke-linecap="round"/>
+        <g fill="#57a773">
+          <ellipse cx="788" cy="466" rx="26" ry="14" transform="rotate(-35 788 466)"/>
+          <ellipse cx="882" cy="414" rx="15" ry="30"/>
+          <ellipse cx="970" cy="468" rx="26" ry="14" transform="rotate(35 970 468)"/>
+          <ellipse cx="838" cy="500" rx="24" ry="13" transform="rotate(-20 838 500)"/>
+          <ellipse cx="926" cy="500" rx="24" ry="13" transform="rotate(20 926 500)"/>
+        </g>
+      </g>
+
+      <!-- rug -->
+      <g id="hot-rug" class="hotspot" data-hot="rug">
+        <ellipse cx="520" cy="668" rx="300" ry="42" fill="#6d2e46"/>
+        <ellipse cx="520" cy="668" rx="248" ry="31" fill="none" stroke="#c9a227" stroke-width="4"/>
+        <ellipse cx="520" cy="668" rx="170" ry="20" fill="none" stroke="#e9c46a" stroke-width="3"/>
+        <text x="520" y="676" font-size="20" fill="#ffd166" text-anchor="middle">☾ ★ ☀</text>
+      </g>
+
+      <!-- vent -->
+      <g id="hot-vent" class="hotspot" data-hot="vent">
+        <rect x="840" y="120" width="130" height="96" rx="8" fill="#39424f" stroke="#141a22" stroke-width="5"/>
+        <g stroke="#141a22" stroke-width="7">
+          <path d="M856 146 h98 M856 168 h98 M856 190 h98"/>
+        </g>
+        <g fill="#cfe3f5">
+          <circle cx="854" cy="134" r="5"/><circle cx="956" cy="134" r="5"/>
+          <circle cx="854" cy="202" r="5"/><circle cx="956" cy="202" r="5"/>
+        </g>
+        <text x="905" y="240" font-size="17" fill="#cdb8e8" text-anchor="middle">screwed vent</text>
+      </g>
+
+      <!-- the door with three locks -->
+      <g id="doorGroup">
+        <rect x="1040" y="70" width="200" height="540" fill="url(#doorWood)" stroke="#2c1c0c" stroke-width="8"/>
+        <rect x="1066" y="100" width="148" height="170" fill="none" stroke="#4a3018" stroke-width="7"/>
+        <rect x="1066" y="300" width="148" height="170" fill="none" stroke="#4a3018" stroke-width="7"/>
+        <circle cx="1078" cy="345" r="15" fill="#c9a227"/>
+        <text x="1140" y="52" font-size="24" fill="#ffd166" text-anchor="middle" font-weight="bold">EXIT · 3 LOCKS</text>
+        <g id="hot-padlock" class="hotspot" data-hot="padlock">
+          <path d="M1108 322 v-26 a32 32 0 0 1 64 0 v26" fill="none" stroke="#9aa7b4" stroke-width="11"/>
+          <rect x="1096" y="318" width="88" height="72" rx="12" fill="#c9a227" stroke="#7a5c10" stroke-width="5"/>
+          <circle cx="1140" cy="346" r="11" fill="#4a3808"/>
+          <rect x="1135" y="346" width="10" height="24" fill="#4a3808"/>
+          <text id="padlockLabel" x="1140" y="416" font-size="17" fill="#ffe9a8" text-anchor="middle">padlock</text>
+        </g>
+        <g id="hot-dial" class="hotspot" data-hot="dial">
+          <rect x="1062" y="438" width="156" height="74" rx="12" fill="#2c2438" stroke="#c9a227" stroke-width="4"/>
+          <g font-size="38" text-anchor="middle">
+            <text id="dial0" x="1094" y="490" fill="#ffd166">☀</text>
+            <text id="dial1" x="1140" y="490" fill="#9be7ff">☾</text>
+            <text id="dial2" x="1186" y="490" fill="#ffb3c1">★</text>
+          </g>
+          <text x="1140" y="536" font-size="16" fill="#cdb8e8" text-anchor="middle">dial lock · click a dial</text>
+        </g>
+        <g id="hot-bolt" class="hotspot" data-hot="bolt">
+          <rect x="1052" y="552" width="176" height="34" rx="8" fill="#39424f" stroke="#141a22" stroke-width="4"/>
+          <circle id="crankWheel" cx="1140" cy="569" r="24" fill="none" stroke="#c9a227" stroke-width="8"/>
+          <path id="crankSpokes" d="M1140 545 v48 M1116 569 h48" stroke="#c9a227" stroke-width="6"/>
+          <text id="boltLabel" x="1140" y="622" font-size="16" fill="#cdb8e8" text-anchor="middle">crank bolt · gear missing</text>
+        </g>
+      </g>
+    </svg>
+
+    <div id="message" aria-live="polite">Click objects to search the room.</div>
+
+    <div id="keypad" class="panel hidden" role="dialog" aria-label="Safe keypad">
+      <h2>🔢 Wall Safe</h2>
+      <div id="keypadDisplay">____</div>
+      <div id="keypadKeys"></div>
+      <button id="keypadClose" type="button">Step back</button>
+    </div>
+
+    <div id="startOverlay" class="overlay">
+      <div class="card">
+        <h1>🕰️ The Clockmaker's Study</h1>
+        <p>Midnight. The clock has stopped, and the door is held by <b>three locks</b>:
+           a padlock, a symbol dial, and a crank bolt.</p>
+        <p>Search the room, chain the clues, fill your inventory — and get out.</p>
+        <p class="keys">🖱 Click to search &nbsp;·&nbsp; ⌨ 1–9 use items &nbsp;·&nbsp; H hint &nbsp;·&nbsp; Esc close</p>
+        <button id="startBtn" type="button">▶ Start escaping</button>
+      </div>
+    </div>
+
+    <div id="winOverlay" class="overlay hidden">
+      <div class="card">
+        <h1>🎉 You escaped!</h1>
+        <p id="winStats"></p>
+        <p>The clock ticks again behind you. Dawn is coming up over the rooftops.</p>
+        <button id="againBtn" type="button">↻ Play again</button>
+      </div>
+    </div>
+  </main>
+
+  <footer id="inventoryBar">
+    <span id="invLabel">🎒 Inventory</span>
+    <div id="inventory"></div>
+  </footer>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
